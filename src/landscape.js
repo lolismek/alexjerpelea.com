@@ -23,7 +23,7 @@ export function createLandscape() {
   const ORBIT_RADIUS = 10; // camera orbits inside the clearing, looking outward
   const ORBIT_SPEED = 0.045; // rad/s — a full turn ~140s
   const CAM_HEIGHT = 4.0;
-  const LOOK_AT = new THREE.Vector3(0, 8, 0); // y = look height; x/z come from the outward gaze each frame
+  const LOOK_AT = new THREE.Vector3(0, 12, 0); // y = look height; x/z come from the outward gaze each frame
   const CLUSTERS = 40;
   // -------------------------------------------------------------------------
 

@@ -33,6 +33,12 @@ export class DitherPass {
         uLevels: { value: 5 }, // number of gray output bands (2 = pure B&W)
         uBlack: { value: 0.08 }, // darkest band isn't pure #000, just very dark
         uDither: { value: 1.15 / glyphs.count }, // ~one glyph step of jitter
+        // The portal: an ellipse (center + half-extents, device px, GL y-up)
+        // inside which the glyphs are tinted with a lush "better future"
+        // palette. uPortal.z is the strength (0 = off .. 1 = fully open).
+        uPortal: { value: new THREE.Vector4(0, 0, 0, 0) },
+        uPortalHalf: { value: new THREE.Vector2(1, 1) },
+        uTime: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -56,7 +62,23 @@ export class DitherPass {
         uniform float uLevels;
         uniform float uBlack;
         uniform float uDither;
+        uniform vec4  uPortal;
+        uniform vec2  uPortalHalf;
+        uniform float uTime;
         varying vec2 vUv;
+
+        // Dark ground -> leaf green -> sky blue -> sunlit highlights: the
+        // colors the dystopian landscape turns into around the portal.
+        vec3 futurePalette(float shade) {
+          vec3 deep = vec3(0.06, 0.30, 0.14);
+          vec3 leaf = vec3(0.24, 0.78, 0.36);
+          vec3 sky  = vec3(0.56, 0.85, 1.00);
+          vec3 sun  = vec3(1.00, 0.86, 0.45);
+          vec3 c = mix(deep, leaf, smoothstep(0.0, 0.45, shade));
+          c = mix(c, sky, smoothstep(0.45, 0.85, shade));
+          c = mix(c, sun, smoothstep(0.85, 1.0, shade));
+          return c;
+        }
 
         float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
@@ -101,7 +123,28 @@ export class DitherPass {
           float level = clamp(lo + step(0.5, ink), 0.0, uLevels - 1.0);
           float shade = 1.0 - level / (uLevels - 1.0); // 1 light .. 0 darkest band
           float v = mix(uBlack, 1.0, shade); // lift the darkest band off pure black
-          gl_FragColor = vec4(vec3(v), 1.0);
+          vec3 col = vec3(v);
+
+          // ---- the portal -------------------------------------------------
+          // Elliptical falloff around the button, evaluated per glyph cell so
+          // the colored region is itself made of whole symbols. The edge is
+          // ordered-dithered with the same Bayer matrix (no smooth gradient
+          // exists in a 1-bit world), and it breathes a little over time.
+          float strength = uPortal.z;
+          if (strength > 0.001) {
+            vec2 rel = (ctr - uPortal.xy) / uPortalHalf;
+            float dist = length(rel);
+            float breathe = 0.92 + 0.08 * sin(uTime * 1.6 + rel.x * 2.0);
+            float reach = strength * breathe;
+            // 1 inside the button's own footprint, fading out toward the reach
+            float m = 1.0 - smoothstep(0.35, 1.0, dist / max(reach, 0.001));
+            // slow drift of the palette so the "future" shimmers
+            float drift = 0.06 * sin(uTime * 0.7 + cell.x * 0.15 + cell.y * 0.11);
+            vec3 tint = futurePalette(clamp(shade + drift, 0.0, 1.0));
+            float on = step(b, m); // dithered edge
+            col = mix(col, tint, on);
+          }
+          gl_FragColor = vec4(col, 1.0);
         }
       `,
     });
@@ -117,7 +160,18 @@ export class DitherPass {
     this.material.uniforms.uResolution.value.set(w, h);
   }
 
-  render(renderer, sceneTexture) {
+  /**
+   * Position the portal. `cx, cy` are the ellipse center and `hw, hh` its
+   * half-extents, all in device pixels with y pointing UP (GL convention).
+   * `strength` scales the reach: 0 hides it, 1 is fully open.
+   */
+  setPortal(cx, cy, hw, hh, strength) {
+    this.material.uniforms.uPortal.value.set(cx, cy, strength, 0);
+    this.material.uniforms.uPortalHalf.value.set(Math.max(hw, 1), Math.max(hh, 1));
+  }
+
+  render(renderer, sceneTexture, time = 0) {
+    this.material.uniforms.uTime.value = time;
     this.material.uniforms.tScene.value = sceneTexture;
     renderer.setRenderTarget(null);
     renderer.render(this.scene, this.camera);

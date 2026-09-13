@@ -90,16 +90,54 @@ window.addEventListener("resize", setSize);
 
 const clock = new THREE.Clock();
 
+// ---- the portal ------------------------------------------------------------
+// The button to the mech-interp place. Every frame we hand its screen rect to
+// the dither pass, which tints the landscape around it. Resting, the portal is
+// ajar (a colored halo a bit bigger than the button); on hover it opens wide.
+const portal = document.getElementById("portal");
+const PORTAL_IDLE = 3.0; // halo reach as a multiple of the button's half-size
+const PORTAL_OPEN = 12.0;
+let portalHover = false;
+let portalReach = PORTAL_IDLE;
+if (portal) {
+  portal.addEventListener("pointerenter", () => (portalHover = true));
+  portal.addEventListener("pointerleave", () => (portalHover = false));
+  portal.addEventListener("focus", () => (portalHover = true));
+  portal.addEventListener("blur", () => (portalHover = false));
+}
+
+function updatePortal(dt) {
+  if (!portal) return;
+  const target = portalHover ? PORTAL_OPEN : PORTAL_IDLE;
+  // ease toward the target: quick to open, slower to close
+  const k = portalHover ? 4.5 : 2.2;
+  portalReach += (target - portalReach) * Math.min(1, dt * k);
+
+  const r = portal.getBoundingClientRect();
+  const s = renderer.getPixelRatio();
+  const cx = (r.left + r.width / 2) * s;
+  const cy = (window.innerHeight - (r.top + r.height / 2)) * s; // GL y-up
+  // half-extents: pad the button so the ellipse is rounder than the rect
+  const hw = (r.width / 2 + 16) * s;
+  const hh = (r.height / 2 + 16) * s;
+  dither.setPortal(cx, cy, hw, hh, portalReach);
+}
+
+let last = 0;
 function animate() {
   requestAnimationFrame(animate);
-  update(clock.getElapsedTime());
+  const t = clock.getElapsedTime();
+  const dt = Math.min(0.1, t - last);
+  last = t;
+  update(t);
+  updatePortal(dt);
 
   // 1) render the grayscale scene into the offscreen target
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
 
-  // 2) dither it to 1-bit symbols on screen
-  dither.render(renderer, rt.texture);
+  // 2) dither it to 1-bit symbols on screen (with the portal tint)
+  dither.render(renderer, rt.texture, t);
 }
 animate();
 
@@ -169,71 +207,3 @@ window.addEventListener("pointerdown", onPointerDown);
 window.addEventListener("pointermove", onPointerMove, { passive: false });
 window.addEventListener("pointerup", onPointerUp);
 window.addEventListener("pointercancel", onPointerUp);
-
-// ---- scroll reveal ---------------------------------------------------------
-const observer = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    }
-  },
-  // threshold 0 (fire as soon as any part enters) is essential: a percentage
-  // threshold can never be met by an element taller than ~1/threshold screens,
-  // which on mobile left the very tall portfolio panel stuck hidden.
-  { threshold: 0, rootMargin: "0px 0px -10% 0px" }
-);
-document.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
-
-// ---- section nav (scroll-spy) ----------------------------------------------
-// One long page; the sticky nav just jumps to sections (plain anchors + CSS
-// smooth scroll). This highlights whichever section is currently in view.
-const navlinks = Array.from(document.querySelectorAll(".navlink"));
-const linkFor = new Map(
-  navlinks.map((a) => [a.getAttribute("href").slice(1), a])
-);
-const sections = Array.from(linkFor.keys())
-  .map((id) => document.getElementById(id))
-  .filter(Boolean);
-
-function setActiveLink(id) {
-  navlinks.forEach((a) =>
-    a.classList.toggle("is-active", a === linkFor.get(id))
-  );
-}
-
-const spy = new IntersectionObserver(
-  (entries) => {
-    for (const e of entries) {
-      // a thin band across the upper-middle of the viewport decides the
-      // "current" section as you scroll
-      if (e.isIntersecting) setActiveLink(e.target.id);
-    }
-  },
-  { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
-);
-sections.forEach((s) => spy.observe(s));
-
-// Smooth-scroll to a section on click WITHOUT writing a #hash to the URL, so a
-// later reload still opens on the hero instead of jumping to the last section.
-navlinks.forEach((a) => {
-  a.addEventListener("click", (e) => {
-    const id = a.getAttribute("href").slice(1);
-    const el = document.getElementById(id);
-    if (!el) return;
-    e.preventDefault();
-    setActiveLink(id); // immediate feedback; the spy keeps it in sync after
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-});
-
-// Show the nav bar whenever the page is scrolled down; hide it again whenever
-// the user is back at the very top (over the hero).
-const nav = document.querySelector(".sectionnav");
-if (nav) {
-  const syncNav = () => nav.classList.toggle("revealed", window.scrollY > 8);
-  window.addEventListener("scroll", syncNav, { passive: true });
-  syncNav(); // set initial state for the current scroll position
-}

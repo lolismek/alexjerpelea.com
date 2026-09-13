@@ -3,16 +3,17 @@
   --void: #050505;       /* near-black */
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --pixel: "Silkscreen", var(--mono);
+  --heavy: "Archivo Black", "Arial Black", Impact, sans-serif;
+  /* the portal palette: the "better future" colors the shader also uses */
+  --leaf: #58d86a;
+  --sky: #8fd8ff;
+  --sun: #ffd86a;
 }
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 body {
@@ -53,438 +54,96 @@ main {
 /* ============ HERO ============ */
 .hero {
   min-height: 100svh;
-  position: relative; /* anchor the scroll cue to the landing, not the page */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 6vh 1.2rem;
+  padding: 6vh 1rem 14vh; /* extra bottom room so the corner portal never overlaps */
 }
 
+/* Heavy type with a true vector outline: the stroke is painted UNDER the
+   fill (paint-order), so corners and crossings (X, A) stay clean instead of
+   notching the way stacked text-shadow copies do. No backing plate needed. */
 .name {
-  font-family: var(--pixel);
-  font-weight: 700;
-  font-size: clamp(2.6rem, 11vw, 8.5rem);
-  line-height: 0.92;
-  letter-spacing: 0.04em;
-  color: #fff;
-  /* legible over a shifting gray background: solid 3px pixel border + halo */
-  text-shadow:
-    3px 0 0 #000, -3px 0 0 #000, 0 3px 0 #000, 0 -3px 0 #000,
-    3px 3px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000,
-    0 0 24px rgba(0, 0, 0, 0.9);
-}
-
-.tagline {
-  position: relative;
-  z-index: 0;
-  margin-top: 1.8rem;
-  font-size: clamp(0.78rem, 2.2vw, 1.05rem);
-  letter-spacing: 0.1em;
-  text-transform: lowercase;
-  color: var(--ink);
-  /* letters stay light like the title; the ::before scrim supplies contrast */
-  text-shadow:
-    1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-}
-
-.heromail {
-  position: relative;
-  z-index: 0;
-  margin-top: 0.85rem;
-  font-family: var(--mono);
-  font-size: clamp(0.7rem, 1.8vw, 0.85rem);
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  text-shadow:
-    1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-}
-
-/* Soft, edgeless dark scrim behind the hero subtext: darkens whatever the
-   moving landscape is doing right behind the text so the light letters stay
-   readable on pale frames — feathered by blur, so it's not a box. */
-.tagline::before,
-.heromail::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(100% + 2em);
-  height: calc(100% + 1.3em);
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.55);
-  filter: blur(16px);
-  border-radius: 999px;
-  z-index: -1;
-}
-
-.scrollcue {
-  position: absolute;
-  bottom: 5vh;
-  font-size: 0.7rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 0 0 12px rgba(0, 0, 0, 0.9);
-  animation: blink 1.6s steps(2, end) infinite;
-}
-
-@keyframes blink {
-  0%,
-  60% { opacity: 1; }
-  61%,
-  100% { opacity: 0.15; }
-}
-
-/* ============ SECTION NAV ============ */
-/* A top bar that's hidden whenever the page is at the very top (over the hero)
-   and slides in once you scroll down, hiding again when you return to the top
-   (JS toggles `.revealed`). It just jumps to sections — one long scroll. */
-.sectionnav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 5;
-  display: flex;
-  justify-content: center;
-  padding: 0.7rem 1rem;
-  pointer-events: none; /* drags pass through to the canvas; only the pill is live */
-  opacity: 0;
-  transform: translateY(-12px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-.sectionnav.revealed {
-  opacity: 1;
-  transform: none;
-}
-
-.navinner {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  pointer-events: none;
-  max-width: 100%;
-  background: rgba(6, 6, 8, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
-  scrollbar-width: none;
-}
-/* only clickable once the bar has revealed, so the hidden bar can't catch taps */
-.sectionnav.revealed .navinner { pointer-events: auto; }
-.navinner::-webkit-scrollbar { display: none; }
-
-.navlink {
-  color: var(--ink);
-  text-decoration: none;
-  padding: 0.6rem 0.95rem;
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.navlink + .navlink { border-left: 1px solid rgba(255, 255, 255, 0.22); }
-.navlink:hover { background: rgba(255, 255, 255, 0.1); }
-.navlink.is-active { background: #fff; color: var(--void); }
-
-/* ============ SECTIONS ============ */
-.section {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 7vh 1.2rem;
-  scroll-margin-top: 4.5rem; /* clear the sticky nav when jumped to */
-}
-
-/* each section sits on its own dark plate, so text stays legible over the
-   shifting gray landscape behind it */
-.panel {
-  background: rgba(6, 6, 8, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5);
-  padding: 1.8rem 1.6rem 2rem;
-}
-
-.kicker {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  margin-bottom: 1.3rem;
-  color: #fff;
-  opacity: 0.85;
-}
-
-/* small wry subtitle tucked under a section heading */
-.kicker-sub {
-  margin-top: -0.9rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.82rem;
-  font-style: italic;
+  font-family: var(--heavy);
+  font-weight: 400; /* Archivo Black has a single weight */
+  font-size: clamp(2.6rem, 11vw, 8rem);
+  line-height: 1;
   letter-spacing: 0.02em;
-  opacity: 0.6;
+  color: #fff;
+  -webkit-text-stroke: 0.12em #000; /* half of it shows outside the fill */
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.05em 0 #000; /* hard pixel drop, no blur */
 }
 
-.prose {
-  max-width: 52ch;
-  font-size: clamp(0.95rem, 2.2vw, 1.12rem);
-  line-height: 1.7;
-  border-left: 2px solid rgba(255, 255, 255, 0.7);
-  padding: 0.2rem 0 0.2rem 1.1rem;
-}
-
-/* ============ SUBSECTIONS ============ */
-.subsection { margin-top: 2.2rem; }
-.subsection:first-of-type { margin-top: 1.8rem; }
-
-.subhead {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  opacity: 0.72;
-  margin-bottom: 1.1rem;
-}
-.subhead::before {
-  content: "› ";
-  opacity: 0.7;
-}
-
-/* ============ ENTRY LISTS (experiences / awards / writing) ============ */
-.entries {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.entry {
-  border-left: 2px solid rgba(255, 255, 255, 0.45);
-  padding: 0.1rem 0 0.1rem 1.1rem;
-}
-
-.entry-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-}
-
-.entry-title {
-  font-family: var(--pixel);
-  font-size: 1rem;
-  letter-spacing: 0.01em;
-}
-
-.entry-when {
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.7;
-  white-space: nowrap;
-}
-
-.entry-sub {
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  opacity: 0.78;
-  margin-top: 0.3rem;
-}
-
-.entry-desc {
-  font-size: 0.88rem;
-  line-height: 1.55;
-  opacity: 0.92;
-  margin-top: 0.45rem;
-}
-
-/* awards read as a year gutter + the honor */
-.entry.award {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-}
-.entry.award .entry-when {
-  flex: 0 0 3.2rem;
-}
-
-/* writing rows: whole title line is the link */
-.entry-link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  color: inherit;
-  text-decoration: none;
-}
-.entry-link:hover .entry-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ============ PROJECT CARDS ============ */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  background: rgba(5, 5, 5, 0.82);
-  border: 1px solid #fff;
-  overflow: hidden;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.card:hover {
-  background: #fff;
-  color: var(--void);
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 #000;
-}
-
-/* project thumbnails, full color */
-.card-img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-bottom: 1px solid #fff;
-}
-
-/* tiny, transparent credit for third-party images (e.g. diagrams) */
-.card .imgcredit {
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
-  opacity: 0.55;
-  margin-top: 0.5rem;
-}
-
-.card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 1.1rem 1.2rem 1rem;
-}
-
-.card h3 {
-  font-family: var(--pixel);
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-  margin-bottom: 0.6rem;
-}
-
-/* hackathon win badge */
-.prize {
-  align-self: flex-start;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
-  padding: 0.16rem 0.45rem;
-  margin-bottom: 0.7rem;
-}
-.prize::before { content: "★ "; }
-
-.card p {
-  font-size: 0.85rem;
-  line-height: 1.55;
-  opacity: 0.92;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: auto;
-  padding-top: 1rem;
-}
-
-.tag {
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
-  padding: 0.12rem 0.45rem;
-  opacity: 0.85;
-}
-
-.go {
-  margin-left: auto;
-  color: inherit;
-  text-decoration: none;
-  font-size: 0.8rem;
-  border-bottom: 1px solid currentColor;
-}
-/* a second link sits beside the first instead of splitting across the row */
-.go + .go { margin-left: 0.7rem; }
-
-/* ============ FOOTER (colophon) ============ */
-.footer {
-  text-align: center;
-  padding: 0 1.2rem 8vh;
-}
-
+/* ============ LINKS ============ */
+/* small bordered pixel buttons on their own dark translucent plates, the same
+   language as the portal button */
 .links {
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.4rem;
-  font-size: 1.05rem;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.6rem;
 }
 
 .links a {
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 2px solid #fff;
-  padding-bottom: 2px;
-  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 0 0 10px rgba(0, 0, 0, 0.9);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: clamp(0.7rem, 2vw, 0.8rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.95rem;
+  background: rgba(6, 6, 8, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.links a:hover {
+.links a:hover,
+.links a:focus-visible {
   background: #fff;
   color: var(--void);
-  text-shadow: none;
+  outline: none;
 }
 
-.colophon {
-  margin-top: 1.6rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  opacity: 0.8;
-  text-shadow: 1px 1px 0 #000, 0 0 10px rgba(0, 0, 0, 0.9);
+/* ============ PORTAL ============ */
+/* A small pixel-bordered doorway in the corner. The shader paints color into
+   the landscape around it; the button itself goes green on hover, so the
+   whole thing reads as one portal opening. */
+.portal {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.7rem 1rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--pixel);
+  font-size: clamp(0.72rem, 2vw, 0.9rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  background: rgba(6, 6, 8, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease,
+    background 0.18s ease, color 0.18s ease;
 }
 
-/* ============ SCROLL REVEAL ============ */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+.portal:hover,
+.portal:focus-visible {
+  transform: translate(-3px, -3px);
+  color: var(--leaf);
+  border-color: var(--leaf);
+  background: rgba(8, 24, 12, 0.9);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5), 0 0 28px rgba(88, 216, 106, 0.35);
+  outline: none;
 }
-
-[data-reveal].visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* stagger cards a touch */
-.card:nth-child(2) { transition-delay: 0.06s; }
-.card:nth-child(3) { transition-delay: 0.12s; }
-.card:nth-child(4) { transition-delay: 0.18s; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .scrollcue { animation: none; }
+  .portal { transition: none; }
 }
