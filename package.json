@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Personal site — ditherpunk spire landscape.",
+  "description": "Personal site.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,8 +11,5 @@
   },
   "devDependencies": {
     "vite": "^5.4.10"
-  },
-  "dependencies": {
-    "three": "^0.169.0"
   }
 }

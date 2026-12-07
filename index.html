@@ -3,55 +3,51 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
     <title>Alex Jerpelea</title>
     <meta name="description" content="Alex Jerpelea, CS and Applied Maths at Columbia." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <!-- surfaces JS / WebGL errors on screen -->
-    <pre id="errlog" style="display:none;position:fixed;z-index:99;inset:0 0 auto 0;max-height:60vh;overflow:auto;white-space:pre-wrap;background:#a00;color:#fff;font:12px monospace;padding:8px;margin:0"></pre>
-    <script>
-      window.__errs = [];
-      function logErr(s) {
-        window.__errs.push(String(s));
-        var p = document.getElementById("errlog");
-        if (p) { p.textContent = window.__errs.join("\n\n"); p.style.display = "block"; }
-      }
-      window.addEventListener("error", function (e) {
-        logErr("ERROR: " + (e.message || e.error) + (e.filename ? " @" + e.filename + ":" + e.lineno : ""));
-      });
-      window.addEventListener("unhandledrejection", function (e) {
-        logErr("REJECTION: " + ((e.reason && e.reason.stack) || e.reason));
-      });
-    </script>
+    <div class="page">
+      <nav class="nav" aria-label="Site">
+        <a class="star" href="./" aria-label="Home"><span aria-hidden="true">&#x2734;&#xFE0E;</span></a>
+        <a href="research.html">Research</a>
+        <a href="projects.html">Projects</a>
+        <a href="awards.html">Awards</a>
+        <a href="writing.html">Writing</a>
+      </nav>
 
-    <!-- The landscape lives here and never moves. -->
-    <canvas id="bg" aria-hidden="true"></canvas>
+      <div class="banner" role="img" aria-label="A dithered blue landscape of ridges and spires under a sun"></div>
 
-    <main>
-      <section class="hero">
-        <!-- heavy type with a hard black outline stays legible over the
-             shifting dithered landscape without any backing plate -->
-        <h1 class="name">ALEX<br />JERPELEA</h1>
-        <nav class="links" aria-label="links">
-          <a href="https://github.com/lolismek" target="_blank" rel="noopener">github</a>
-          <a href="https://www.linkedin.com/in/alexandru-iulius-jerpelea-5828b2181" target="_blank" rel="noopener">linkedin</a>
-          <a href="https://scholar.google.com/citations?user=JLSsia0AAAAJ" target="_blank" rel="noopener">scholar</a>
-        </nav>
-      </section>
+      <h1>Alex Jerpelea</h1>
+      <p>I am a Computer Science &amp; Applied Mathematics student at Columbia, and I spend most of my time trying to understand how artificial intelligence generalizes. In a past life I was a competitive programmer.</p>
 
-      <!-- The portal, tucked in the corner: the dither shader colors the
-           landscape around this button (see uPortal* in src/dither.js). -->
-      <a class="portal" id="portal" href="/mech-interp.html">mech-interp place →</a>
-    </main>
+      <ul class="links">
+        <li><a href="mailto:aij2115@columbia.edu">Email</a></li>
+        <li><a href="https://github.com/lolismek" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://x.com/alexjerpelea" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://www.linkedin.com/in/alexandru-iulius-jerpelea-5828b2181" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://scholar.google.com/citations?user=JLSsia0AAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      </ul>
 
-    <script type="module" src="/src/main.js"></script>
+      <h2>Research</h2>
+      <ul class="list">
+        <li>
+          <span class="title"><a href="geometry.html">Planting a Latent Variable in Natural-Looking Text</a></span>
+          <span class="when">2026</span>
+        </li>
+        <li>
+          <span class="title"><a href="bsf.html">A Deeper Analysis of Goodfire&rsquo;s Block Sparse Featurizers</a></span>
+          <span class="when">2026</span>
+        </li>
+        <li>
+          <span class="title"><a href="https://aclanthology.org/2025.coling-main.481/" target="_blank" rel="noopener">Dialectal and Low Resource Machine Translation for Aromanian</a></span>
+          <span class="when">2025</span>
+        </li>
+      </ul>
+      <p class="more"><a href="research.html">All research</a></p>
+    </div>
+
     <!-- Cloudflare Web Analytics -->
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c8f8e0c245dc4557bf9282ab703a34d1"}'></script>
     <!-- End Cloudflare Web Analytics -->
