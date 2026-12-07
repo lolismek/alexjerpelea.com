@@ -49,6 +49,8 @@ body {
   font-size: 1.7em;
   line-height: 1;
   font-variant-emoji: text;
+  position: relative;
+  top: -0.065em;   /* the glyph sits low in its box; lift it to the capitals' centre */
 }
 .nav .star:hover { color: var(--blue); }
 
