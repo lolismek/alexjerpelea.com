@@ -148,3 +148,14 @@ a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .gold { color: #a67c00; }
 .silver { color: #7f8790; }
 .bronze { color: #a5562a; }
+
+/* ASCII art (tools/ascii.py): real text in an inline SVG, so it scales with the column */
+.ascii {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 2rem;
+  font: 400 10px/1 var(--mono);
+  fill: var(--blue);
+  user-select: none;
+}
